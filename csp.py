@@ -487,6 +487,8 @@ def main() -> None:
                                       use_lcv=False, use_backjumping=False)),
         ("most-constrained variable only", dict(use_arc_consistency=False, use_mrv=True,
                                                 use_lcv=False, use_backjumping=False)),
+        ("least-constraining value only", dict(use_arc_consistency=False, use_mrv=False,
+                                               use_lcv=True, use_backjumping=False)),
         ("everything", dict(use_arc_consistency=True, use_mrv=True,
                             use_lcv=True, use_backjumping=True)),
     ]

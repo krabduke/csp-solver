@@ -27,6 +27,7 @@ $ python3 csp.py --queens 8
   none (plain backtracking)                    113          113
   arc consistency only                          10           20
   most-constrained variable only               113          113
+  least-constraining value only                128          128
   everything                                     9           14
 ```
 
@@ -50,6 +51,12 @@ place rather than asserting it.
 above is identical to row one. Without propagation no domain ever shrinks, so
 every variable looks equally constrained and the heuristic has nothing to
 choose between. It only pays once something is pruning.
+
+**Value ordering is the one heuristic that can make the search bigger.** Row
+four is *worse* than plain backtracking: ordering values by how much they rule
+out has a cost, and on a dense problem like n-queens the natural order is
+already reasonable, so the cost is paid and not recovered. It is not free, and
+the table says so rather than quietly leaving it out.
 
 **Backjumping does nothing on n-queens.** Every pair of queens is constrained,
 so every failure implicates every assigned variable and there is never a level
@@ -89,7 +96,7 @@ csp.add_constraints(different("x", "y"))
 csp.solve()
 ```
 
-Stdlib only. Tests: `python3 -m pytest test_csp.py` (45 tests)
+Stdlib only. Tests: `python3 -m pytest test_csp.py` (48 tests)
 
 ## Not handled
 

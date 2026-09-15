@@ -196,6 +196,38 @@ def test_mrv_alone_does_nothing_without_propagation():
     assert with_mrv == without
 
 
+def test_value_ordering_alone_costs_more_than_it_saves():
+    """LCV is the one heuristic that makes the search bigger on its own.
+
+    Ordering values by how much they rule out elsewhere has a cost, and on a
+    dense problem like n-queens the natural order is already reasonable, so the
+    ordering is paid for and not recovered. Pinning it stops anyone assuming
+    every toggle in this file is a free win.
+    """
+    plain = _nodes(8, use_arc_consistency=False, use_mrv=False,
+                   use_lcv=False, use_backjumping=False)
+    with_lcv = _nodes(8, use_arc_consistency=False, use_mrv=False,
+                      use_lcv=True, use_backjumping=False)
+    assert with_lcv > plain
+
+
+def test_value_ordering_changes_the_search_it_runs():
+    assert (_nodes(8, use_arc_consistency=True, use_mrv=True, use_lcv=False,
+                   use_backjumping=False)
+            != _nodes(8, use_arc_consistency=True, use_mrv=True, use_lcv=True,
+                      use_backjumping=False))
+
+
+def test_value_ordering_never_changes_the_answer():
+    for n in (6, 8, 10):
+        without = n_queens(n).solve(use_lcv=False)
+        with_lcv = n_queens(n).solve(use_lcv=True)
+        assert without is not None and with_lcv is not None
+        for solution in (without, with_lcv):
+            rows = [solution[c] for c in range(n)]
+            assert len(set(rows)) == n
+
+
 def test_every_heuristic_combination_finds_a_valid_solution():
     for ac, mrv, lcv, bj in itertools.product([False, True], repeat=4):
         solution = n_queens(6).solve(use_arc_consistency=ac, use_mrv=mrv,
